@@ -1,0 +1,25 @@
+# Fichiers personnels, non partagés
+CLAUDE.md
+Projet 2026.docx
+
+# Build et Gradle
+build/
+.gradle/
+
+# IDE et OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Extensions VS Code (App Modernization)
+.github/modernize/
+
+# Secrets : ne jamais commiter (on committe seulement les fichiers *.example)
+.env
+k8s/*-secret.yaml
+!k8s/*-secret.example.yaml
+
+# Logs
+*.log
