@@ -99,7 +99,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     ```
   - `client/ProductClient.java` avec `@GrpcClient("product")`, deux méthodes `getProduct(id)` et `decreaseStock(id, qty)`, et un **deadline de 3 s** sur chaque appel.
   - Fini quand : test unitaire avec un stub mocké OK.
-- [ ] **T2.4 – `placeOrder` via gRPC** · A
+- [x] **T2.4 – `placeOrder` via gRPC** · A
 
   - Dépend de : T2.2, T2.3
   - Dans `OrderService.placeOrder` (voir le `TODO T2.4`) :

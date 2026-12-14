@@ -41,7 +41,7 @@ class OrderControllerTest {
         Order o = new Order();
         o.setId(id);
         o.setCustomerEmail(email);
-        o.setStatus(OrderStatus.PENDING);
+        o.setStatus(OrderStatus.CONFIRMED);
         o.setTotalAmount(BigDecimal.ZERO);
         return o;
     }
@@ -56,7 +56,7 @@ class OrderControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/orders/7"))
                 .andExpect(jsonPath("$.id").value(7))
-                .andExpect(jsonPath("$.status").value("PENDING"));
+                .andExpect(jsonPath("$.status").value("CONFIRMED"));
     }
 
     @Test
