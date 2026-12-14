@@ -169,7 +169,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     - un fichier `application-postgres.properties` contenant `spring.datasource.url=jdbc:postgresql://${DB_HOST:localhost}:5432/<db>`, `username=${DB_USER}` et `password=${DB_PASSWORD}`.
   - `DataInitializer` de product-service : n'insérer les produits de démo **que si la table est vide**.
   - Fini quand : chaque service démarré avec `SPRING_PROFILES_ACTIVE=postgres` écrit dans sa base, et les données restent après un redémarrage du service.
-- [ ] **T3.2 – Dockerfiles construits depuis la racine** · A
+- [x] **T3.2 – Dockerfiles construits depuis la racine** · A
 
   - Dépend de : T2.2, T2.7
   - Adapter les 3 Dockerfiles pour un build lancé depuis la racine : `COPY product-service/... ` et `COPY proto proto`. Garder `ENV SERVER_PORT=8080` et l'utilisateur non-root.
