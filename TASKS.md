@@ -120,7 +120,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
 
 ### Piste B : événements Redis
 
-- [ ] **T2.6 – Redis en local avec docker-compose** · B
+- [x] **T2.6 – Redis en local avec docker-compose** · B
 
   - Dépend de : — (il faut juste Docker Desktop)
   - Créer `docker-compose.yml` à la racine, avec un seul service pour l'instant :
