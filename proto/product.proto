@@ -1,0 +1,24 @@
+// Contrat gRPC entre order-service (client) et product-service (serveur, port 9090).
+// Partagé par les deux services : chacun génère ses classes Java à partir de ce fichier.
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.mlsd.grpc.product";
+
+package product;
+
+service ProductGrpc {
+  // Renvoie le statut gRPC NOT_FOUND si le produit n'existe pas.
+  rpc GetProduct (ProductIdRequest) returns (ProductReply);
+  // Ne modifie rien et renvoie ok=false si le stock est insuffisant.
+  rpc DecreaseStock (DecreaseStockRequest) returns (DecreaseStockReply);
+}
+
+message ProductIdRequest { int64 id = 1; }
+
+// Le prix est une string pour garder la précision du BigDecimal.
+message ProductReply { int64 id = 1; string name = 2; string price = 3; int32 stock = 4; }
+
+message DecreaseStockRequest { int64 id = 1; int32 quantity = 2; }
+
+message DecreaseStockReply { bool ok = 1; string message = 2; int32 remaining_stock = 3; }

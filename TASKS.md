@@ -58,7 +58,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
 
 ### Piste A : gRPC
 
-- [ ] **T2.1 – Contrat `proto/product.proto`** · A
+- [x] **T2.1 – Contrat `proto/product.proto`** · A
 
   - Dépend de : —
   - Créer `proto/product.proto` :
