@@ -58,7 +58,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
 
 ### Piste A : gRPC
 
-- [ ] **T2.1 – Contrat `proto/product.proto`** · A
+- [x] **T2.1 – Contrat `proto/product.proto`** · A
 
   - Dépend de : —
   - Créer `proto/product.proto` :
@@ -79,7 +79,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     ```
   - Le prix est une `string` pour garder la précision de `BigDecimal`.
   - Fini quand : le fichier est sur `main`.
-- [ ] **T2.2 – Serveur gRPC dans product-service** · A
+- [x] **T2.2 – Serveur gRPC dans product-service** · A
 
   - Dépend de : T2.1
   - `build.gradle` : plugin protobuf, dépendance `grpc-server-spring-boot-starter`, et `sourceSets.main.proto.srcDir '../proto'` (versions : voir les décisions techniques).
@@ -88,7 +88,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     - `DecreaseStock` est `@Transactional` et renvoie `ok=false` sans rien modifier si le stock est insuffisant.
   - `grpc.server.port=9090` dans `application.properties`.
   - Fini quand : tests unitaires du service gRPC OK (stock suffisant, insuffisant, produit inconnu), et le log « gRPC Server started … port: 9090 » apparaît au démarrage.
-- [ ] **T2.3 – Client gRPC dans order-service** · A
+- [x] **T2.3 – Client gRPC dans order-service** · A
 
   - Dépend de : T2.1
   - `build.gradle` : plugin protobuf, dépendance `grpc-client-spring-boot-starter`, et `proto` en `srcDir`.
@@ -99,7 +99,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     ```
   - `client/ProductClient.java` avec `@GrpcClient("product")`, deux méthodes `getProduct(id)` et `decreaseStock(id, qty)`, et un **deadline de 3 s** sur chaque appel.
   - Fini quand : test unitaire avec un stub mocké OK.
-- [ ] **T2.4 – `placeOrder` via gRPC** · A
+- [x] **T2.4 – `placeOrder` via gRPC** · A
 
   - Dépend de : T2.2, T2.3
   - Dans `OrderService.placeOrder` (voir le `TODO T2.4`) :
@@ -107,7 +107,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     2. `DecreaseStock` pour chaque article.
     3. Enregistrer la commande en `CONFIRMED`, avec `productName` et `unitPrice` copiés depuis product-service, et un total correct.
   - Fini quand : avec les 2 services lancés en local, une commande fait baisser le stock visible sur `GET localhost:8081/api/products/{id}`, et le total est juste.
-- [ ] **T2.5 – Erreurs de order-service** · A
+- [x] **T2.5 – Erreurs de order-service** · A
 
   - Dépend de : T2.4
   - Ajouter `spring-boot-starter-validation`, et `@Valid` sur `OrderRequest` (email valide, au moins 1 article, quantité > 0).

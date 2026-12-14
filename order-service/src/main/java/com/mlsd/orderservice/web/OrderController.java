@@ -3,6 +3,7 @@ package com.mlsd.orderservice.web;
 import com.mlsd.orderservice.dto.OrderRequest;
 import com.mlsd.orderservice.entity.Order;
 import com.mlsd.orderservice.service.OrderService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,7 @@ public class OrderController {
     }
 
     @PostMapping
-    public ResponseEntity<Order> placeOrder(@RequestBody OrderRequest request) {
+    public ResponseEntity<Order> placeOrder(@Valid @RequestBody OrderRequest request) {
         Order order = orderService.placeOrder(request);
         return ResponseEntity.created(URI.create("/api/orders/" + order.getId())).body(order);
     }
