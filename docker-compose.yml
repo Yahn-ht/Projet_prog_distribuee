@@ -1,6 +1,26 @@
 # Infrastructure locale du projet : lancer avec `docker compose up -d` depuis la racine.
-# Les ports exposés sur le PC sont réglables dans .env (voir .env.example) si 6379 est déjà pris.
+# Copier d'abord .env.example en .env : il fournit le mot de passe PostgreSQL, et les ports
+# exposés sur le PC sont réglables si 6379 ou 5432 sont déjà pris.
 services:
   redis:
     image: redis:7-alpine
     ports: ["${REDIS_PORT:-6379}:6379"]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:?DB_USER manquant, voir .env.example}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant, voir .env.example}
+    ports: ["${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Exécuté au premier démarrage seulement (volume vide) : crée les 3 bases
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

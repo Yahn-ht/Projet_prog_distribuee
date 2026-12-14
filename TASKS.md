@@ -160,7 +160,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
 
 ## Sprint 3 : Base de données et Docker, du 19 au 21/12
 
-- [ ] **T3.1 – PostgreSQL (profil `postgres`)** · B
+- [x] **T3.1 – PostgreSQL (profil `postgres`)** · B
 
   - Dépend de : T2.7
   - Dans `docker-compose.yml`, ajouter `postgres:16-alpine` (port 5432). Le mot de passe vient d'un fichier `.env`, qui n'est pas commité ; seul un `.env.example` l'est. Ajouter aussi un script `docker/postgres/init.sql` qui crée `productdb`, `orderdb` et `notificationdb`.
