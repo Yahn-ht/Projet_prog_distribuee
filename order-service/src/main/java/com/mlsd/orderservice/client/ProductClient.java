@@ -5,6 +5,9 @@ import com.mlsd.grpc.product.DecreaseStockRequest;
 import com.mlsd.grpc.product.ProductGrpcGrpc;
 import com.mlsd.grpc.product.ProductIdRequest;
 import com.mlsd.grpc.product.ProductReply;
+import com.mlsd.orderservice.exception.ProductNotFoundException;
+import com.mlsd.orderservice.exception.ProductServiceUnavailableException;
+import io.grpc.StatusRuntimeException;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Component;
 
@@ -32,15 +35,32 @@ public class ProductClient {
     }
 
     public ProductInfo getProduct(long id) {
-        ProductReply reply = stub()
-                .getProduct(ProductIdRequest.newBuilder().setId(id).build());
-        return new ProductInfo(reply.getId(), reply.getName(), new BigDecimal(reply.getPrice()), reply.getStock());
+        try {
+            ProductReply reply = stub()
+                    .getProduct(ProductIdRequest.newBuilder().setId(id).build());
+            return new ProductInfo(reply.getId(), reply.getName(), new BigDecimal(reply.getPrice()), reply.getStock());
+        } catch (StatusRuntimeException e) {
+            throw translate(e, id);
+        }
     }
 
     public StockResult decreaseStock(long id, int quantity) {
-        DecreaseStockReply reply = stub()
-                .decreaseStock(DecreaseStockRequest.newBuilder().setId(id).setQuantity(quantity).build());
-        return new StockResult(reply.getOk(), reply.getMessage(), reply.getRemainingStock());
+        try {
+            DecreaseStockReply reply = stub()
+                    .decreaseStock(DecreaseStockRequest.newBuilder().setId(id).setQuantity(quantity).build());
+            return new StockResult(reply.getOk(), reply.getMessage(), reply.getRemainingStock());
+        } catch (StatusRuntimeException e) {
+            throw translate(e, id);
+        }
+    }
+
+    /** Statut gRPC -> exception métier, pour que le controller renvoie le bon code HTTP. */
+    private static RuntimeException translate(StatusRuntimeException e, long productId) {
+        return switch (e.getStatus().getCode()) {
+            case NOT_FOUND -> new ProductNotFoundException(productId);
+            case UNAVAILABLE, DEADLINE_EXCEEDED -> new ProductServiceUnavailableException(e);
+            default -> e;
+        };
     }
 
     /** Un deadline par appel (il part de maintenant, donc on ne le met pas une fois pour toutes). */

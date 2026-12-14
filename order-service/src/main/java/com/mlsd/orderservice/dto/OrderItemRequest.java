@@ -1,7 +1,14 @@
 package com.mlsd.orderservice.dto;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 public class OrderItemRequest {
+    @NotNull(message = "le productId est obligatoire")
     private Long productId;
+
+    @NotNull(message = "la quantité est obligatoire")
+    @Positive(message = "la quantité doit être supérieure à 0")
     private Integer quantity;
 
     public OrderItemRequest() {}

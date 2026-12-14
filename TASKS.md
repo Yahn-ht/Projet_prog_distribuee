@@ -107,7 +107,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     2. `DecreaseStock` pour chaque article.
     3. Enregistrer la commande en `CONFIRMED`, avec `productName` et `unitPrice` copiés depuis product-service, et un total correct.
   - Fini quand : avec les 2 services lancés en local, une commande fait baisser le stock visible sur `GET localhost:8081/api/products/{id}`, et le total est juste.
-- [ ] **T2.5 – Erreurs de order-service** · A
+- [x] **T2.5 – Erreurs de order-service** · A
 
   - Dépend de : T2.4
   - Ajouter `spring-boot-starter-validation`, et `@Valid` sur `OrderRequest` (email valide, au moins 1 article, quantité > 0).
