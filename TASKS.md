@@ -193,7 +193,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
 
 ## Sprint 4 : Kubernetes, du 22 au 24/12
 
-- [ ] **T4.1 – Installer minikube** · A **et** B (chacun sur son PC, **à lancer dès que possible**, car l'installation est longue)
+- [~] **T4.1 – Installer minikube** · A **et** B (chacun sur son PC, **à lancer dès que possible**, car l'installation est longue)
 
   - Installer kubectl et minikube, et allouer au moins 8 Go à Docker Desktop.
   - `minikube start --driver=docker --cni=calico --memory=6144 --cpus=4`, puis `minikube addons enable ingress`.
@@ -277,4 +277,8 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
 ## Notes de blocage
 
 <!-- Format : - T<id> (date, qui) : description du blocage et piste -->
+- T4.1 (14/12, Yahn) : fait sur le PC de Yahn (nœud `Ready`, ingress-nginx `Running`). Reste le PC de la binôme. Deux pièges rencontrés :
+  - le Calico v3.32 de minikube reste en `CreateContainerError` (« mkdir /sys/kernel/security: read-only file system ») sous Docker Desktop/WSL2. Correctif, à refaire après chaque `minikube delete` :
+    `kubectl patch ds calico-node -n kube-system --type=json -p '[{"op":"remove","path":"/spec/template/spec/containers/0/volumeMounts/7"},{"op":"remove","path":"/spec/template/spec/volumes/6"}]'` (vérifier d'abord que ces index correspondent bien au volume `sys-kernel-security`) ;
+  - Avast (analyse HTTPS) bloque Gradle et `kubectl` (« certificate signed by unknown authority ») : ajouter une exception pour 127.0.0.1 ou désactiver l'analyse HTTPS.
 - T2.8 (14/12, Yahn) : la publication est faite et vérifiée avec `redis-cli SUBSCRIBE orders` (message reçu, et commande toujours en 201 si Redis est coupé). Reste le scénario de bout en bout, qui attend notification-service (T2.7).
