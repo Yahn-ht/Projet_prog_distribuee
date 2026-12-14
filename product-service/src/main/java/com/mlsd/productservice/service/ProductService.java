@@ -41,6 +41,29 @@ public class ProductService {
         return productRepository.save(product);
     }
 
+    /**
+     * Baisse le stock d'un produit (appelé par order-service via gRPC).
+     * Si le stock est insuffisant, rien n'est modifié et ok vaut false.
+     */
+    @Transactional
+    public StockDecrease decreaseStock(Long id, int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("La quantité doit être positive : " + quantity);
+        }
+        Product product = productRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+
+        int stock = product.getStock() == null ? 0 : product.getStock();
+        if (stock < quantity) {
+            return new StockDecrease(false,
+                    "Stock insuffisant pour le produit " + id + " : " + stock + " disponible(s), " + quantity + " demandé(s)",
+                    stock);
+        }
+        product.setStock(stock - quantity);
+        productRepository.save(product);
+        return new StockDecrease(true, "Stock mis à jour", stock - quantity);
+    }
+
     public void deleteProduct(Long id) {
         if (!productRepository.existsById(id)) {
             throw new ProductNotFoundException(id);

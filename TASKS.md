@@ -79,7 +79,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     ```
   - Le prix est une `string` pour garder la précision de `BigDecimal`.
   - Fini quand : le fichier est sur `main`.
-- [ ] **T2.2 – Serveur gRPC dans product-service** · A
+- [x] **T2.2 – Serveur gRPC dans product-service** · A
 
   - Dépend de : T2.1
   - `build.gradle` : plugin protobuf, dépendance `grpc-server-spring-boot-starter`, et `sourceSets.main.proto.srcDir '../proto'` (versions : voir les décisions techniques).
