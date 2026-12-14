@@ -88,7 +88,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     - `DecreaseStock` est `@Transactional` et renvoie `ok=false` sans rien modifier si le stock est insuffisant.
   - `grpc.server.port=9090` dans `application.properties`.
   - Fini quand : tests unitaires du service gRPC OK (stock suffisant, insuffisant, produit inconnu), et le log « gRPC Server started … port: 9090 » apparaît au démarrage.
-- [ ] **T2.3 – Client gRPC dans order-service** · A
+- [x] **T2.3 – Client gRPC dans order-service** · A
 
   - Dépend de : T2.1
   - `build.gradle` : plugin protobuf, dépendance `grpc-client-spring-boot-starter`, et `proto` en `srcDir`.
