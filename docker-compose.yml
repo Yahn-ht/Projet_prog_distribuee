@@ -1,0 +1,6 @@
+# Infrastructure locale du projet : lancer avec `docker compose up -d` depuis la racine.
+# Les ports exposés sur le PC sont réglables dans .env (voir .env.example) si 6379 est déjà pris.
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["${REDIS_PORT:-6379}:6379"]
