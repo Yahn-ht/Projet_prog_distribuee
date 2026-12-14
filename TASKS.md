@@ -134,7 +134,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     - `docker compose exec redis redis-cli SUBSCRIBE orders`
     - `docker compose exec redis redis-cli PUBLISH orders "test"`
   - Fini quand : le message `test` est reçu par le `SUBSCRIBE`. 📸 Capture dans `docs/screenshots/`.
-- [ ] **T2.7 – notification-service** · B
+- [x] **T2.7 – notification-service** · B
 
   - Dépend de : T2.6
   - Nouveau projet `notification-service/` : copier la structure de `order-service` (wrapper Gradle, `build.gradle`, `.gitignore`, Dockerfile) et changer les noms. Package `com.mlsd.notificationservice`, port local **8083** (`server.port=${SERVER_PORT:8083}`), base H2 `notificationdb`.
@@ -145,7 +145,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - Fini quand :
     - tests du listener (JSON valide et JSON invalide) et du controller OK ;
     - avec Redis lancé, `docker compose exec redis redis-cli PUBLISH orders '{"type":"ORDER_CREATED","orderId":1,"customerEmail":"a@b.fr","totalAmount":"10.00","createdAt":"2026-12-15T10:00:00"}'` crée une notification visible sur `GET localhost:8083/api/notifications`. 📸
-- [~] **T2.8 – order-service publie `ORDER_CREATED`** · A ou B (le premier libre)
+- [x] **T2.8 – order-service publie `ORDER_CREATED`** · A ou B (le premier libre)
 
   - Dépend de : T2.4, T2.6
   - Dépendance `spring-boot-starter-data-redis` dans order-service, avec `spring.data.redis.host=${REDIS_HOST:localhost}`.
@@ -281,4 +281,3 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - le Calico v3.32 de minikube reste en `CreateContainerError` (« mkdir /sys/kernel/security: read-only file system ») sous Docker Desktop/WSL2. Correctif, à refaire après chaque `minikube delete` :
     `kubectl patch ds calico-node -n kube-system --type=json -p '[{"op":"remove","path":"/spec/template/spec/containers/0/volumeMounts/7"},{"op":"remove","path":"/spec/template/spec/volumes/6"}]'` (vérifier d'abord que ces index correspondent bien au volume `sys-kernel-security`) ;
   - Avast (analyse HTTPS) bloque Gradle et `kubectl` (« certificate signed by unknown authority ») : ajouter une exception pour 127.0.0.1 ou désactiver l'analyse HTTPS.
-- T2.8 (14/12, Yahn) : la publication est faite et vérifiée avec `redis-cli SUBSCRIBE orders` (message reçu, et commande toujours en 201 si Redis est coupé). Reste le scénario de bout en bout, qui attend notification-service (T2.7).
