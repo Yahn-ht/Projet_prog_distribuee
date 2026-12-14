@@ -134,7 +134,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     - `docker compose exec redis redis-cli SUBSCRIBE orders`
     - `docker compose exec redis redis-cli PUBLISH orders "test"`
   - Fini quand : le message `test` est reçu par le `SUBSCRIBE`. 📸 Capture dans `docs/screenshots/`.
-- [ ] **T2.7 – notification-service** · B
+- [x] **T2.7 – notification-service** · B
 
   - Dépend de : T2.6
   - Nouveau projet `notification-service/` : copier la structure de `order-service` (wrapper Gradle, `build.gradle`, `.gitignore`, Dockerfile) et changer les noms. Package `com.mlsd.notificationservice`, port local **8083** (`server.port=${SERVER_PORT:8083}`), base H2 `notificationdb`.
