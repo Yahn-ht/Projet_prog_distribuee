@@ -7,6 +7,7 @@ import com.mlsd.orderservice.dto.OrderItemRequest;
 import com.mlsd.orderservice.dto.OrderRequest;
 import com.mlsd.orderservice.entity.Order;
 import com.mlsd.orderservice.entity.OrderStatus;
+import com.mlsd.orderservice.event.OrderEventPublisher;
 import com.mlsd.orderservice.exception.InsufficientStockException;
 import com.mlsd.orderservice.exception.OrderNotFoundException;
 import com.mlsd.orderservice.repository.OrderRepository;
@@ -28,17 +29,19 @@ class OrderServiceTest {
 
     private OrderRepository orderRepository;
     private ProductClient productClient;
+    private OrderEventPublisher eventPublisher;
     private OrderService orderService;
 
     @BeforeEach
     void setUp() {
         orderRepository = mock(OrderRepository.class);
         productClient = mock(ProductClient.class);
+        eventPublisher = mock(OrderEventPublisher.class);
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
         when(productClient.decreaseStock(anyLong(), anyInt())).thenReturn(new StockResult(true, "ok", 0));
         when(productClient.getProduct(1L)).thenReturn(new ProductInfo(1L, "Clavier", new BigDecimal("89.99"), 15));
         when(productClient.getProduct(3L)).thenReturn(new ProductInfo(3L, "Écran", new BigDecimal("249.99"), 5));
-        orderService = new OrderService(orderRepository, productClient);
+        orderService = new OrderService(orderRepository, productClient, eventPublisher);
     }
 
     @Test
@@ -60,6 +63,7 @@ class OrderServiceTest {
         verify(productClient).decreaseStock(1L, 2);
         verify(productClient).decreaseStock(3L, 1);
         verify(orderRepository).save(order);
+        verify(eventPublisher).publishOrderCreated(order);
     }
 
     @Test
@@ -73,6 +77,7 @@ class OrderServiceTest {
                 .hasMessage("Stock insuffisant pour le produit 3 : 5 disponible(s), 6 demandé(s)");
         verify(productClient, never()).decreaseStock(anyLong(), anyInt());
         verify(orderRepository, never()).save(any());
+        verify(eventPublisher, never()).publishOrderCreated(any());
     }
 
     @Test

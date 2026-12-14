@@ -8,6 +8,7 @@ import com.mlsd.orderservice.dto.OrderRequest;
 import com.mlsd.orderservice.entity.Order;
 import com.mlsd.orderservice.entity.OrderItem;
 import com.mlsd.orderservice.entity.OrderStatus;
+import com.mlsd.orderservice.event.OrderEventPublisher;
 import com.mlsd.orderservice.exception.InsufficientStockException;
 import com.mlsd.orderservice.exception.OrderNotFoundException;
 import com.mlsd.orderservice.repository.OrderRepository;
@@ -26,10 +27,13 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductClient productClient;
+    private final OrderEventPublisher eventPublisher;
 
-    public OrderService(OrderRepository orderRepository, ProductClient productClient) {
+    public OrderService(OrderRepository orderRepository, ProductClient productClient,
+                        OrderEventPublisher eventPublisher) {
         this.orderRepository = orderRepository;
         this.productClient = productClient;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -37,7 +41,8 @@ public class OrderService {
      * 1. GetProduct pour chaque produit : on rejette la commande AVANT de toucher au stock
      *    si un produit est inconnu ou si son stock est insuffisant ;
      * 2. DecreaseStock pour chaque produit ;
-     * 3. enregistrement en CONFIRMED, avec le nom et le prix copiés depuis product-service.
+     * 3. enregistrement en CONFIRMED, avec le nom et le prix copiés depuis product-service ;
+     * 4. publication de ORDER_CREATED sur Redis (après le commit).
      * Limite connue : si DecreaseStock échoue au 2e produit (commande concurrente), le stock du 1er
      * reste décrémenté. Il faudrait une compensation (pattern Saga).
      */
@@ -87,7 +92,11 @@ public class OrderService {
         }
         order.setTotalAmount(total);
 
-        return orderRepository.save(order);
+        Order saved = orderRepository.save(order);
+
+        // 4. Événement pour notification-service
+        eventPublisher.publishOrderCreated(saved);
+        return saved;
     }
 
     public Order getOrder(Long id) {
