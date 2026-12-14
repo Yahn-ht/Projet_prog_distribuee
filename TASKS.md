@@ -145,7 +145,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - Fini quand :
     - tests du listener (JSON valide et JSON invalide) et du controller OK ;
     - avec Redis lancé, `docker compose exec redis redis-cli PUBLISH orders '{"type":"ORDER_CREATED","orderId":1,"customerEmail":"a@b.fr","totalAmount":"10.00","createdAt":"2026-12-15T10:00:00"}'` crée une notification visible sur `GET localhost:8083/api/notifications`. 📸
-- [ ] **T2.8 – order-service publie `ORDER_CREATED`** · A ou B (le premier libre)
+- [~] **T2.8 – order-service publie `ORDER_CREATED`** · A ou B (le premier libre)
 
   - Dépend de : T2.4, T2.6
   - Dépendance `spring-boot-starter-data-redis` dans order-service, avec `spring.data.redis.host=${REDIS_HOST:localhost}`.
@@ -277,3 +277,4 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
 ## Notes de blocage
 
 <!-- Format : - T<id> (date, qui) : description du blocage et piste -->
+- T2.8 (14/12, Yahn) : la publication est faite et vérifiée avec `redis-cli SUBSCRIBE orders` (message reçu, et commande toujours en 201 si Redis est coupé). Reste le scénario de bout en bout, qui attend notification-service (T2.7).
