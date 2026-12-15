@@ -1,10 +1,21 @@
-# Infrastructure locale du projet : lancer avec `docker compose up -d` depuis la racine.
-# Copier d'abord .env.example en .env : il fournit le mot de passe PostgreSQL, et les ports
-# exposés sur le PC sont réglables si 6379 ou 5432 sont déjà pris.
+# Application complète en local : `docker compose up -d --build` depuis la racine.
+# Copier d'abord .env.example en .env : il fournit le mot de passe PostgreSQL, le compte
+# Docker Hub (nom des images) et les ports exposés sur le PC.
+#
+# Infrastructure seule (pour lancer les services avec gradlew) : `docker compose up -d redis postgres`
+#
+# Images : `docker compose build` les construit sous <DOCKERHUB_USER>/<service>:<TAG>,
+#          `docker compose push product-service order-service notification-service` les publie.
+
 services:
   redis:
     image: redis:7-alpine
     ports: ["${REDIS_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   postgres:
     image: postgres:16-alpine
@@ -21,6 +32,53 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # ---------------------------------------------------------------- services
+  product-service:
+    build: ./product-service
+    image: ${DOCKERHUB_USER:-yahnht}/product-service:${TAG:-dev}
+    environment: &db-env
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_HOST: postgres
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports: ["${PRODUCT_PORT:-8081}:8080"]   # gRPC (9090) reste interne au réseau compose
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck: &app-health
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  order-service:
+    build: ./order-service
+    image: ${DOCKERHUB_USER:-yahnht}/order-service:${TAG:-dev}
+    environment:
+      <<: *db-env
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      PRODUCT_GRPC_ADDRESS: static://product-service:9090
+    ports: ["${ORDER_PORT:-8082}:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      product-service: { condition: service_healthy }
+    healthcheck: *app-health
+
+  notification-service:
+    build: ./notification-service
+    image: ${DOCKERHUB_USER:-yahnht}/notification-service:${TAG:-dev}
+    environment:
+      <<: *db-env
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    ports: ["${NOTIFICATION_PORT:-8083}:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck: *app-health
 
 volumes:
   pgdata:

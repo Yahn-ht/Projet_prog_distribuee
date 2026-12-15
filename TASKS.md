@@ -190,13 +190,14 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - Adapter les 3 Dockerfiles pour un build lancé depuis la racine : `COPY product-service/... ` et `COPY proto proto`. Garder `ENV SERVER_PORT=8080` et l'utilisateur non-root.
   - Ajouter un `.dockerignore` à la racine : `**/build`, `**/.gradle`, `.git`, `docs`.
   - Fini quand : `docker build -f <service>/Dockerfile -t <service>:dev .` passe pour les 3 services.
-- [ ] **T3.3 – docker-compose complet** · B
+- [x] **T3.3 – docker-compose complet** · A (fait par Yahn le 15/12)
 
   - Dépend de : T3.1, T3.2, T2.8
-  - Ajouter les 3 services à `docker-compose.yml` (avec `build:` pointant sur la racine et le bon Dockerfile).
+  - Ajouter les 3 services à `docker-compose.yml` (`build: ./<service>`, image `${DOCKERHUB_USER}/<service>:${TAG}`).
   - Variables d'environnement : `SPRING_PROFILES_ACTIVE=postgres`, `DB_HOST=postgres`, `REDIS_HOST=redis`, `PRODUCT_GRPC_ADDRESS=static://product-service:9090`.
   - Ports exposés : 8081, 8082 et 8083.
   - Fini quand : `docker compose up --build` lance tout, et le scénario commande → stock → notification fonctionne. 📸
+  - Fait : healthchecks sur `/actuator/health/readiness` (Spring Boot Actuator ajouté aux 3 services), `depends_on` sur la santé de postgres, redis et product-service. Vérifié : commande 201 (stock 15 → 13), notification créée, 409, 404, et données conservées après redémarrage.
 - [ ] **T3.4 – Images sur Docker Hub** · A
 
   - Dépend de : T3.2
