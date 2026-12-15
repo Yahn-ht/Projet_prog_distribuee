@@ -1,4 +1,4 @@
-# Namespace de toute l'application. Appliqué en premier (voir k8s/README.md).
+# Namespace de toute l'application. Appliqué en premier (voir README.md, section 5.3).
 apiVersion: v1
 kind: Namespace
 metadata:
