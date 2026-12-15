@@ -198,12 +198,14 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - Ports exposés : 8081, 8082 et 8083.
   - Fini quand : `docker compose up --build` lance tout, et le scénario commande → stock → notification fonctionne. 📸
   - Fait : healthchecks sur `/actuator/health/readiness` (Spring Boot Actuator ajouté aux 3 services), `depends_on` sur la santé de postgres, redis et product-service. Vérifié : commande 201 (stock 15 → 13), notification créée, 409, 404, et données conservées après redémarrage.
-- [ ] **T3.4 – Images sur Docker Hub** · A
+- [x] **T3.4 – Images sur Docker Hub** · A
 
   - Dépend de : T3.2
   - Créer ou partager le compte Docker Hub, puis `docker login` avec un **access token**.
   - Construire et pousser `<user>/product-service:1.0`, `<user>/order-service:1.0` et `<user>/notification-service:1.0`.
   - Fini quand : les 3 images sont visibles sur Docker Hub. 📸
+  - Fait le 15/12 : `yahnht/product-service:1.0`, `yahnht/order-service:1.0` et `yahnht/notification-service:1.0`, publiques (https://hub.docker.com/u/yahnht).
+  - Pour publier une nouvelle version : mettre `TAG=1.1` dans `.env`, puis `docker compose build` et `docker compose push product-service order-service notification-service`. Mettre ensuite à jour le tag dans `k8s/apps/*/deployment.yaml`.
 
 ---
 
