@@ -9,25 +9,24 @@ On travaille sur **deux pistes parallèles** qui ne touchent pas aux mêmes fich
 
 | Piste       | Qui     | Thème                                                                 | Prochaine tâche |
 | ----------- | ------- | ---------------------------------------------------------------------- | ---------------- |
-| **A** | Yahn    | gRPC entre order-service et product-service, puis Docker et Kubernetes | **T5.2** (après T4.5) |
-| **B** | binôme | Redis, notification-service, PostgreSQL, **tests sur le cluster**, RBAC | **T4.1 puis T4.5** |
+| **A** | Yahn    | gRPC entre order-service et product-service, puis Docker et Kubernetes | **T5.2** |
+| **B** | binôme | Redis, notification-service, PostgreSQL, **tests sur le cluster**, RBAC | **T4.1 puis T5.1** |
 
 ### 📍 Où en est-on ? (mis à jour le 15/12)
 
 - **Sprints 1, 2 et 3 terminés** : les 3 services, le gRPC, les événements Redis, PostgreSQL, docker-compose (T3.3) et les images publiées sur Docker Hub (T3.4 : `yahnht/<service>:1.0`).
-- **Sprint 4 : tous les manifests Kubernetes sont écrits** dans [`k8s/`](k8s/README.md) (services, PostgreSQL, Redis, Ingress). Ils n'ont **pas encore été testés sur un cluster** : c'est l'étape suivante, sur le minikube de la binôme.
+- **Sprint 4 terminé et testé sur le minikube de Yahn (15/12)** : les manifests de [`k8s/`](k8s/README.md) se déploient (5 pods `1/1 Running`), et le scénario complet passe via l'Ingress : commande 201 → stock 15 → 13 → notification « Commande #1 confirmée (179.98 €) », 409 si stock insuffisant, 404 si produit inconnu. Après `kubectl rollout restart` de tout le namespace (PostgreSQL compris), les commandes, le stock et les notifications sont toujours là, et une nouvelle commande crée bien sa notification.
+- Seul reste du Sprint 4 : **minikube sur le PC de la binôme** (T4.1), pour pouvoir faire le Sprint 5 et la démo chacun de son côté.
 - Changement du 15/12 : le contrat gRPC est maintenant dans `src/main/proto/` de product-service **et** de order-service (plus de dossier `proto/` à la racine), et chaque image se construit depuis le dossier de son service.
 
 👉 **B, à faire maintenant, dans cet ordre :**
 
 1. `git checkout main && git pull`.
-2. **T4.1 – minikube sur ton PC**, si ce n'est pas encore fait. ⚠️ Lire d'abord les **Notes de blocage** en bas de page (correctif Calico et Avast).
-3. **T4.5 – déployer et tester** en suivant [k8s/README.md](k8s/README.md), étape par étape : namespace, Secret, `kubectl apply -k k8s/`, puis le scénario via l'Ingress. Ce test valide aussi T4.2, T4.3 et T4.4 : coche-les quand ça marche.
-   - Si quelque chose ne marche pas : la section « En cas de problème » de k8s/README.md, puis une note dans « Notes de blocage » (avec la sortie de `kubectl get pods -n ecommerce` et `kubectl logs ...`).
-   - 📸 Une capture par étape dans `docs/screenshots/`.
-4. Ensuite **T5.1 (RBAC)** et **T5.3 (sécurité des images)**.
+2. **T4.1 – minikube sur ton PC**, si ce n'est pas encore fait. ⚠️ Lire d'abord les **Notes de blocage** en bas de page (correctif Calico, Avast, images lentes).
+3. **Déployer l'appli chez toi** en suivant [k8s/README.md](k8s/README.md) (sections 2 et 3) : ça a marché tel quel chez Yahn. Refaire le scénario permet d'avoir tes propres 📸 pour le rapport (pods Running, chaque `curl`), dans `docs/screenshots/`.
+4. **T5.1 (RBAC)**, puis **T5.3 (sécurité des images)**.
 
-👉 **A (Yahn)** : corriger ce que les tests de B remontent, puis **T5.2 (NetworkPolicies)** et **T5.4 (README final)**.
+👉 **A (Yahn)** : **T5.2 (NetworkPolicies)**, puis **T5.4 (README final)**. Les 📸 du scénario T4.5 restent à faire (captures d'écran manuelles).
 
 ## Comment travailler sur une tâche
 
@@ -217,7 +216,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - Installer kubectl et minikube, et allouer au moins 8 Go à Docker Desktop.
   - `minikube start --driver=docker --cni=calico --memory=6144 --cpus=4`, puis `minikube addons enable ingress`.
   - Fini quand : `kubectl get nodes` affiche `Ready`, et le pod ingress-nginx est `Running`.
-- [~] **T4.2 – Manifests des 3 services** · A (écrits le 15/12, à valider par T4.5)
+- [x] **T4.2 – Manifests des 3 services** · A (validé sur minikube le 15/12)
 
   - Dépend de : T3.4, T4.1
   - `k8s/00-namespace.yaml` : namespace `ecommerce`.
@@ -229,7 +228,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - Pour product-service, nommer les deux ports du Service : `http` (8080) et `grpc` (9090).
   - Fini quand : les 3 pods sont `Running` (`kubectl get pods -n ecommerce`).
   - Fait : `k8s/apps/<service>/deployment.yaml` et `service.yaml`. Images `yahnht/<service>:1.0`, sondes startup/readiness/liveness sur `/actuator/health/*`, `enableServiceLinks: false` (sinon Kubernetes écrase `REDIS_PORT`), identifiants de la base lus dans le Secret.
-- [~] **T4.3 – Redis et PostgreSQL dans Kubernetes** · A (écrits le 15/12 à la demande de Yahn) · test par B
+- [x] **T4.3 – Redis et PostgreSQL dans Kubernetes** · A (validé sur minikube le 15/12 : `psql -l` liste `productdb`, `orderdb` et `notificationdb`)
 
   - Dépend de : T3.1, T4.1
   - `k8s/redis.yaml` : Deployment et Service `redis:6379`.
@@ -240,12 +239,12 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - Le mot de passe va dans un **Secret** : committer `k8s/postgres-secret.example.yaml`, mais pas le vrai fichier (déjà prévu dans le `.gitignore`).
   - Fini quand : `kubectl exec` dans le pod postgres, puis `psql -l`, liste les 3 bases.
   - Fait : `k8s/infra/postgres/` (ConfigMap init, PVC, Deployment, Service, modèle de Secret) et `k8s/infra/redis/`. Le vrai Secret se crée avec `kubectl create secret` (voir k8s/README.md).
-- [~] **T4.4 – Ingress (gateway)** · A (écrit le 15/12, à valider par T4.5)
+- [x] **T4.4 – Ingress (gateway)** · A (validé le 15/12 : `curl http://127.0.0.1/api/products` répond via `minikube tunnel`)
 
   - Dépend de : T4.2
   - `k8s/ingress.yaml` (`ingressClassName: nginx`) avec trois routes : `/api/products`, `/api/orders` et `/api/notifications`, chacune vers le bon service sur le port 8080.
   - Fini quand : avec `minikube tunnel` lancé, `curl http://127.0.0.1/api/products` répond. 📸
-- [ ] **T4.5 – Scénario complet dans le cluster** · **B** (sur son minikube)
+- [x] **T4.5 – Scénario complet dans le cluster** · A (fait sur le minikube de Yahn le 15/12 ; 📸 à refaire à la main pour le rapport)
 
   - Dépend de : T4.3, T4.4
   - Suivre [k8s/README.md](k8s/README.md), sections 2 et 3. Via l'Ingress : créer une commande, vérifier que le stock a baissé, puis voir la notification. Faire ensuite `kubectl rollout restart` et vérifier que les données sont toujours là.
@@ -303,3 +302,5 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - le Calico v3.32 de minikube reste en `CreateContainerError` (« mkdir /sys/kernel/security: read-only file system ») sous Docker Desktop/WSL2. Correctif, à refaire après chaque `minikube delete` :
     `kubectl patch ds calico-node -n kube-system --type=json -p '[{"op":"remove","path":"/spec/template/spec/containers/0/volumeMounts/7"},{"op":"remove","path":"/spec/template/spec/volumes/6"}]'` (vérifier d'abord que ces index correspondent bien au volume `sys-kernel-security`) ;
   - Avast (analyse HTTPS) bloque Gradle et `kubectl` (« certificate signed by unknown authority ») : ajouter une exception pour 127.0.0.1 ou désactiver l'analyse HTTPS.
+- T4.5 (15/12, Yahn) : résolu. Au premier déploiement, les pods `postgres` et `redis` sont restés plus de 7 min en `ContainerCreating` (téléchargement très lent depuis Docker Hub), et les 3 services en `CrashLoopBackOff` parce que PostgreSQL n'était pas là. Correctif :
+  `docker pull postgres:16-alpine` et `docker pull redis:7-alpine` sur le PC, puis `minikube image load postgres:16-alpine` et `minikube image load redis:7-alpine`. Une fois postgres `Running` : `kubectl rollout restart deployment -n ecommerce` pour relancer les services sans attendre.
