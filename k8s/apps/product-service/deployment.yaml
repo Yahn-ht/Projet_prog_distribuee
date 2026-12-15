@@ -1,0 +1,58 @@
+# Catalogue et stock : API REST (8080) et serveur gRPC (9090) appelé par order-service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-service
+  labels:
+    app: product-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: product-service
+  template:
+    metadata:
+      labels:
+        app: product-service
+    spec:
+      # Pas de variables injectées automatiquement pour chaque Service du namespace :
+      # elles écraseraient REDIS_PORT par "tcp://10.x.x.x:6379"
+      enableServiceLinks: false
+      containers:
+        - name: product-service
+          image: yahnht/product-service:1.0      # publiée sur Docker Hub (T3.4)
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: grpc
+              containerPort: 9090
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: postgres
+            - name: DB_HOST
+              value: postgres
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: { name: postgres-secret, key: DB_USER }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: postgres-secret, key: DB_PASSWORD }
+            # La JVM peut utiliser 75 % de la limite mémoire du conteneur (25 % par défaut)
+            - name: JAVA_TOOL_OPTIONS
+              value: -XX:MaxRAMPercentage=75
+          # Démarrage de Spring Boot : jusqu'à 3 min avant que les autres sondes prennent le relais
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            requests: { memory: 256Mi, cpu: 100m }
+            limits: { memory: 512Mi }

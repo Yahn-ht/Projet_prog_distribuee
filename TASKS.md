@@ -9,24 +9,25 @@ On travaille sur **deux pistes parallèles** qui ne touchent pas aux mêmes fich
 
 | Piste       | Qui     | Thème                                                                 | Prochaine tâche |
 | ----------- | ------- | ---------------------------------------------------------------------- | ---------------- |
-| **A** | Yahn    | gRPC entre order-service et product-service, puis Docker et Kubernetes | **T3.4**   |
-| **B** | binôme | Redis, notification-service, PostgreSQL, docker-compose                | **T3.3**   |
+| **A** | Yahn    | gRPC entre order-service et product-service, puis Docker et Kubernetes | **T5.2** (après T4.5) |
+| **B** | binôme | Redis, notification-service, PostgreSQL, **tests sur le cluster**, RBAC | **T4.1 puis T4.5** |
 
 ### 📍 Où en est-on ? (mis à jour le 15/12)
 
-- **Sprints 1 et 2 terminés**, et Sprint 3 bien avancé : T2.1 → T2.8, T3.1 et T3.2 sont sur `main` (PR #1 à #9).
-- Ce qui marche aujourd'hui **en local** : les 3 services, la commande via gRPC qui fait baisser le stock, l'événement `ORDER_CREATED` sur Redis et la notification enregistrée (captures dans `docs/screenshots/`). Redis et PostgreSQL tournent dans `docker-compose.yml`, et les 3 Dockerfiles se construisent depuis la racine.
-- **Pas encore fait** : les 3 services dans docker-compose (T3.3), les images sur Docker Hub (T3.4), tout Kubernetes (Sprint 4), la sécurité et le rendu (Sprint 5).
+- **Sprints 1, 2 et 3 terminés** : les 3 services, le gRPC, les événements Redis, PostgreSQL, docker-compose (T3.3) et les images publiées sur Docker Hub (T3.4 : `yahnht/<service>:1.0`).
+- **Sprint 4 : tous les manifests Kubernetes sont écrits** dans [`k8s/`](k8s/README.md) (services, PostgreSQL, Redis, Ingress). Ils n'ont **pas encore été testés sur un cluster** : c'est l'étape suivante, sur le minikube de la binôme.
+- Changement du 15/12 : le contrat gRPC est maintenant dans `src/main/proto/` de product-service **et** de order-service (plus de dossier `proto/` à la racine), et chaque image se construit depuis le dossier de son service.
 
 👉 **B, à faire maintenant, dans cet ordre :**
 
-1. `git checkout main && git pull`, puis `cp .env.example .env` (le `.env` n'est pas sur Git, chacun crée le sien).
-2. **T3.3 – docker-compose complet** : toutes ses dépendances sont faites. Le build se lance depuis la racine, donc pour chaque service :
-   `build: { context: ., dockerfile: product-service/Dockerfile }`, et `depends_on` sur `postgres` avec `condition: service_healthy` (le healthcheck existe déjà). Réutiliser `DB_USER` / `DB_PASSWORD` du `.env`.
-3. **T4.1 – minikube sur ton PC**, à lancer en parallèle car c'est long. ⚠️ Lire d'abord les **Notes de blocage** en bas de page (correctif Calico et Avast).
-4. **T4.3 – Redis et PostgreSQL dans Kubernetes**, dès que T4.1 est fini chez toi (T3.1 est déjà fait).
+1. `git checkout main && git pull`.
+2. **T4.1 – minikube sur ton PC**, si ce n'est pas encore fait. ⚠️ Lire d'abord les **Notes de blocage** en bas de page (correctif Calico et Avast).
+3. **T4.5 – déployer et tester** en suivant [k8s/README.md](k8s/README.md), étape par étape : namespace, Secret, `kubectl apply -k k8s/`, puis le scénario via l'Ingress. Ce test valide aussi T4.2, T4.3 et T4.4 : coche-les quand ça marche.
+   - Si quelque chose ne marche pas : la section « En cas de problème » de k8s/README.md, puis une note dans « Notes de blocage » (avec la sortie de `kubectl get pods -n ecommerce` et `kubectl logs ...`).
+   - 📸 Une capture par étape dans `docs/screenshots/`.
+4. Ensuite **T5.1 (RBAC)** et **T5.3 (sécurité des images)**.
 
-👉 **A (Yahn), en parallèle :** T3.4 (Docker Hub), puis T4.2 et T4.4.
+👉 **A (Yahn)** : corriger ce que les tests de B remontent, puis **T5.2 (NetworkPolicies)** et **T5.4 (README final)**.
 
 ## Comment travailler sur une tâche
 
@@ -49,13 +50,13 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
 | Services        | `product-service` (8081), `order-service` (8082), `notification-service` (8083) en local ; **8080** dans les conteneurs (`SERVER_PORT=8080`)                                                                                                                                                                                        |
 | Packages        | `com.mlsd.productservice`, `com.mlsd.orderservice`, `com.mlsd.notificationservice`                                                                                                                                                                                                                                                          |
 | gRPC            | `net.devh:grpc-server-spring-boot-starter` / `grpc-client-spring-boot-starter` **3.1.0.RELEASE** ; `io.grpc` **1.63.0** (`protoc-gen-grpc-java` aussi) ; `protobuf-java` et `protoc` **3.25.1** ; plugin Gradle `com.google.protobuf` **0.9.6**. Serveur gRPC de product-service sur le port **9090** |
-| Contrat gRPC    | `proto/product.proto` à la racine, partagé par les 2 services                                                                                                                                                                                                                                                                                 |
+| Contrat gRPC    | `src/main/proto/product.proto` dans **product-service** (serveur) **et** order-service (client) : deux copies identiques, à modifier ensemble (déplacé le 15/12)                                                                                                                                                                                                                                                                                 |
 | Événements    | Redis pub/sub, canal **`orders`**, messages JSON (format dans T2.8)                                                                                                                                                                                                                                                                       |
 | BDD             | **H2** en mémoire par défaut (rien à installer). **PostgreSQL** avec le profil Spring `postgres` (docker-compose et Kubernetes) ; 3 bases : `productdb`, `orderdb`, `notificationdb`                                                                                                                                       |
 | Erreurs HTTP    | JSON `{ "error": "...", "status": 404 }` via un `@RestControllerAdvice` dans chaque service                                                                                                                                                                                                                                                   |
 | Tests           | JUnit 5 et Mockito ; controllers testés en **MockMvc standalone** (voir `ProductControllerTest`)                                                                                                                                                                                                                                         |
-| Docker          | Build lancé **depuis la racine** (pour inclure `proto/`) : `docker build -f product-service/Dockerfile -t ... .` ; images `<DOCKERHUB_USER>/<service>:<version>`, sans `latest`                                                                                                                                                    |
-| Kubernetes      | minikube (`--cni=calico`), namespace **`ecommerce`**, manifests dans `k8s/`, gateway = **Ingress NGINX**. **Pas de service mesh**                                                                                                                                                                                         |
+| Docker          | Build lancé **depuis le dossier du service** : `docker build -t <service>:dev <service>` (un `.dockerignore` par service) ; images `<DOCKERHUB_USER>/<service>:<version>`, sans `latest`                                                                                                                                                    |
+| Kubernetes      | minikube (`--cni=calico`), namespace **`ecommerce`**, manifests dans `k8s/` (`infra/`, `apps/`, `ingress/`) appliqués avec **Kustomize** (`kubectl apply -k k8s/`), gateway = **Ingress NGINX**. Secret `postgres-secret` créé à la main, jamais commité. **Pas de service mesh**                                                                                                                                                                                         |
 
 ---
 
@@ -184,24 +185,28 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - `DataInitializer` de product-service : n'insérer les produits de démo **que si la table est vide**.
   - Fini quand : chaque service démarré avec `SPRING_PROFILES_ACTIVE=postgres` écrit dans sa base, et les données restent après un redémarrage du service.
 - [x] **T3.2 – Dockerfiles construits depuis la racine** · A
+  - ⚠️ Remplacé le 15/12 : le contrat gRPC a été déplacé dans les services, et chaque Dockerfile se construit de nouveau depuis le dossier de son service.
 
   - Dépend de : T2.2, T2.7
   - Adapter les 3 Dockerfiles pour un build lancé depuis la racine : `COPY product-service/... ` et `COPY proto proto`. Garder `ENV SERVER_PORT=8080` et l'utilisateur non-root.
   - Ajouter un `.dockerignore` à la racine : `**/build`, `**/.gradle`, `.git`, `docs`.
   - Fini quand : `docker build -f <service>/Dockerfile -t <service>:dev .` passe pour les 3 services.
-- [ ] **T3.3 – docker-compose complet** · B
+- [x] **T3.3 – docker-compose complet** · A (fait par Yahn le 15/12)
 
   - Dépend de : T3.1, T3.2, T2.8
-  - Ajouter les 3 services à `docker-compose.yml` (avec `build:` pointant sur la racine et le bon Dockerfile).
+  - Ajouter les 3 services à `docker-compose.yml` (`build: ./<service>`, image `${DOCKERHUB_USER}/<service>:${TAG}`).
   - Variables d'environnement : `SPRING_PROFILES_ACTIVE=postgres`, `DB_HOST=postgres`, `REDIS_HOST=redis`, `PRODUCT_GRPC_ADDRESS=static://product-service:9090`.
   - Ports exposés : 8081, 8082 et 8083.
   - Fini quand : `docker compose up --build` lance tout, et le scénario commande → stock → notification fonctionne. 📸
-- [ ] **T3.4 – Images sur Docker Hub** · A
+  - Fait : healthchecks sur `/actuator/health/readiness` (Spring Boot Actuator ajouté aux 3 services), `depends_on` sur la santé de postgres, redis et product-service. Vérifié : commande 201 (stock 15 → 13), notification créée, 409, 404, et données conservées après redémarrage.
+- [x] **T3.4 – Images sur Docker Hub** · A
 
   - Dépend de : T3.2
   - Créer ou partager le compte Docker Hub, puis `docker login` avec un **access token**.
   - Construire et pousser `<user>/product-service:1.0`, `<user>/order-service:1.0` et `<user>/notification-service:1.0`.
   - Fini quand : les 3 images sont visibles sur Docker Hub. 📸
+  - Fait le 15/12 : `yahnht/product-service:1.0`, `yahnht/order-service:1.0` et `yahnht/notification-service:1.0`, publiques (https://hub.docker.com/u/yahnht).
+  - Pour publier une nouvelle version : mettre `TAG=1.1` dans `.env`, puis `docker compose build` et `docker compose push product-service order-service notification-service`. Mettre ensuite à jour le tag dans `k8s/apps/*/deployment.yaml`.
 
 ---
 
@@ -212,7 +217,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - Installer kubectl et minikube, et allouer au moins 8 Go à Docker Desktop.
   - `minikube start --driver=docker --cni=calico --memory=6144 --cpus=4`, puis `minikube addons enable ingress`.
   - Fini quand : `kubectl get nodes` affiche `Ready`, et le pod ingress-nginx est `Running`.
-- [ ] **T4.2 – Manifests des 3 services** · A
+- [~] **T4.2 – Manifests des 3 services** · A (écrits le 15/12, à valider par T4.5)
 
   - Dépend de : T3.4, T4.1
   - `k8s/00-namespace.yaml` : namespace `ecommerce`.
@@ -223,7 +228,8 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     - les mêmes variables d'environnement que dans docker-compose.
   - Pour product-service, nommer les deux ports du Service : `http` (8080) et `grpc` (9090).
   - Fini quand : les 3 pods sont `Running` (`kubectl get pods -n ecommerce`).
-- [ ] **T4.3 – Redis et PostgreSQL dans Kubernetes** · B
+  - Fait : `k8s/apps/<service>/deployment.yaml` et `service.yaml`. Images `yahnht/<service>:1.0`, sondes startup/readiness/liveness sur `/actuator/health/*`, `enableServiceLinks: false` (sinon Kubernetes écrase `REDIS_PORT`), identifiants de la base lus dans le Secret.
+- [~] **T4.3 – Redis et PostgreSQL dans Kubernetes** · A (écrits le 15/12 à la demande de Yahn) · test par B
 
   - Dépend de : T3.1, T4.1
   - `k8s/redis.yaml` : Deployment et Service `redis:6379`.
@@ -233,15 +239,16 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
     - ConfigMap contenant `init.sql` (même contenu que `docker/postgres/init.sql`).
   - Le mot de passe va dans un **Secret** : committer `k8s/postgres-secret.example.yaml`, mais pas le vrai fichier (déjà prévu dans le `.gitignore`).
   - Fini quand : `kubectl exec` dans le pod postgres, puis `psql -l`, liste les 3 bases.
-- [ ] **T4.4 – Ingress (gateway)** · A
+  - Fait : `k8s/infra/postgres/` (ConfigMap init, PVC, Deployment, Service, modèle de Secret) et `k8s/infra/redis/`. Le vrai Secret se crée avec `kubectl create secret` (voir k8s/README.md).
+- [~] **T4.4 – Ingress (gateway)** · A (écrit le 15/12, à valider par T4.5)
 
   - Dépend de : T4.2
   - `k8s/ingress.yaml` (`ingressClassName: nginx`) avec trois routes : `/api/products`, `/api/orders` et `/api/notifications`, chacune vers le bon service sur le port 8080.
   - Fini quand : avec `minikube tunnel` lancé, `curl http://127.0.0.1/api/products` répond. 📸
-- [ ] **T4.5 – Scénario complet dans le cluster** · A **et** B
+- [ ] **T4.5 – Scénario complet dans le cluster** · **B** (sur son minikube)
 
   - Dépend de : T4.3, T4.4
-  - Via l'Ingress : créer une commande, vérifier que le stock a baissé, puis voir la notification. Faire ensuite `kubectl rollout restart` et vérifier que les données sont toujours là.
+  - Suivre [k8s/README.md](k8s/README.md), sections 2 et 3. Via l'Ingress : créer une commande, vérifier que le stock a baissé, puis voir la notification. Faire ensuite `kubectl rollout restart` et vérifier que les données sont toujours là.
   - Fini quand : tout fonctionne. 📸 (une capture par étape, pour le rapport)
 
 ---
@@ -271,6 +278,7 @@ Légende : `[ ]` à faire · `[~]` en cours · `[x]` fait · `[!]` bloqué (expl
   - Activer l'authentification à 2 facteurs sur Docker Hub.
   - Scanner les images avec `docker scout cves <image>` et corriger les vulnérabilités critiques si c'est simple.
   - Ajouter `securityContext` (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`) dans les Deployments.
+    ⚠️ `runAsNonRoot` exige un utilisateur **numérique**. Or les Dockerfiles font `USER spring:spring`, et le pod serait refusé (« image has non-numeric user »). Il faut donc ajouter aussi `runAsUser` / `runAsGroup` avec l'UID et le GID de `spring` (`docker run --rm --entrypoint id yahnht/product-service:1.0`), ou passer à un `USER` numérique dans les Dockerfiles.
   - Fini quand : captures de la 2FA et des scans. 📸
 - [ ] **T5.4 – README final** · A
 

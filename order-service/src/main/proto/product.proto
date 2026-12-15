@@ -1,5 +1,5 @@
 // Contrat gRPC entre order-service (client) et product-service (serveur, port 9090).
-// Partagé par les deux services : chacun génère ses classes Java à partir de ce fichier.
+// Copie IDENTIQUE dans product-service et order-service (src/main/proto) : toute modification doit être faite dans les deux.
 syntax = "proto3";
 
 option java_multiple_files = true;

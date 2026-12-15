@@ -22,6 +22,7 @@ repositories {
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator' // /actuator/health (sondes Docker et Kubernetes)
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     implementation 'net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE'
@@ -39,15 +40,8 @@ dependencies {
     testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
-// Le contrat gRPC est partagé : on lit proto/ à la racine du repo
-sourceSets {
-    main {
-        proto {
-            srcDir '../proto'
-        }
-    }
-}
-
+// Contrat gRPC dans src/main/proto (emplacement standard du plugin protobuf).
+// Copie identique dans product-service (serveur) et order-service (client) : à modifier dans les DEUX.
 protobuf {
     protoc {
         artifact = 'com.google.protobuf:protoc:3.25.1'

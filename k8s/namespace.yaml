@@ -1,0 +1,7 @@
+# Namespace de toute l'application. Appliqué en premier (voir k8s/README.md).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecommerce
+  labels:
+    app.kubernetes.io/part-of: ecommerce

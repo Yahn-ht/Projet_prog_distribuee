@@ -1,16 +1,16 @@
-# Build lancé DEPUIS LA RACINE du repo, comme les deux autres services :
-#   docker build -f notification-service/Dockerfile -t notification-service:dev .
-# (pas de gRPC ici, donc pas besoin de proto/)
+# Build lancé depuis le dossier du service :
+#   docker build -t notification-service:dev notification-service
+# (ou depuis le dossier lui-même : docker build -t notification-service:dev .)
 
 # Étape 1 : Compilation (Build)
 FROM eclipse-temurin:17-jdk-alpine AS builder
 
-WORKDIR /app/notification-service
+WORKDIR /app
 
 # 1. Copie des scripts Gradle
-COPY notification-service/gradlew .
-COPY notification-service/gradle gradle
-COPY notification-service/build.gradle notification-service/settings.gradle ./
+COPY gradlew .
+COPY gradle gradle
+COPY build.gradle settings.gradle ./
 
 # Donner les droits d'exécution au wrapper Gradle
 RUN chmod +x ./gradlew
@@ -18,8 +18,8 @@ RUN chmod +x ./gradlew
 # 2. Téléchargement des dépendances en amont (permet d'utiliser le cache Docker)
 RUN ./gradlew dependencies --no-daemon || true
 
-# 3. Copie du code source et génération du JAR (en ignorant les tests pour aller plus vite)
-COPY notification-service/src src
+# 3. Copie du code source (y compris src/main/proto) et génération du JAR, sans les tests
+COPY src src
 RUN ./gradlew bootJar --no-daemon -x test
 
 # Étape 2 : Exécution (Runtime)
@@ -32,9 +32,8 @@ RUN addgroup -S spring && adduser -S spring -G spring
 USER spring:spring
 
 # Copie du JAR produit lors de l'étape de build
-COPY --from=builder /app/notification-service/build/libs/*.jar app.jar
+COPY --from=builder /app/build/libs/*.jar app.jar
 
-# Port exposé par l'application Spring Boot
 # Dans le conteneur, le service écoute sur 8080 (voir server.port)
 ENV SERVER_PORT=8080
 EXPOSE 8080

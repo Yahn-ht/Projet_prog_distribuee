@@ -17,8 +17,8 @@ Thumbs.db
 
 # Secrets : ne jamais commiter (on committe seulement les fichiers *.example)
 .env
-k8s/*-secret.yaml
-!k8s/*-secret.example.yaml
+k8s/**/*-secret.yaml
+!k8s/**/*-secret.example.yaml
 
 # Logs
 *.log

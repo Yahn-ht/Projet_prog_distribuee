@@ -1,0 +1,8 @@
+# Seul le nécessaire est envoyé à Docker
+build
+.gradle
+bin
+.idea
+.vscode
+*.iml
+HELP.md

@@ -1,0 +1,15 @@
+# Accessible dans le cluster sous le nom "postgres" (DB_HOST=postgres dans les services).
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app: postgres
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres

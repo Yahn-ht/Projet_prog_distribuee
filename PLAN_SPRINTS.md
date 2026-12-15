@@ -51,9 +51,9 @@ Le barème est progressif. Plus on intègre de technologies, mieux c'est noté :
 
 | Service | Rôle | État |
 |---|---|---|
-| **product-service** | Catalogue et stock. API REST, puis serveur gRPC | ✅ REST fait · gRPC à faire (T2.2) |
-| **order-service** | Commandes. API REST, client gRPC vers product-service, publie les événements Redis | ✅ squelette fait · gRPC et Redis à faire |
-| **notification-service** | Écoute les événements Redis, enregistre et affiche les notifications | à créer (T2.7) |
+| **product-service** | Catalogue et stock. API REST, puis serveur gRPC | ✅ REST et serveur gRPC |
+| **order-service** | Commandes. API REST, client gRPC vers product-service, publie les événements Redis | ✅ REST, client gRPC et publication Redis |
+| **notification-service** | Écoute les événements Redis, enregistre et affiche les notifications | ✅ abonné Redis et API REST |
 
 ## 3. Équipe et organisation
 
@@ -72,9 +72,9 @@ Le barème est progressif. Plus on intègre de technologies, mieux c'est noté :
 | Sprint | Dates | Objectif | Démo de fin de sprint |
 |---|---|---|---|
 | 1 ✅ | 13/12 | Découper le monolithe en product-service et order-service | CRUD produits et commandes en local |
-| 2 | 14 → 18/12 | **gRPC** (piste A) et **Redis + notification-service** (piste B) | Une commande baisse le stock via gRPC et crée une notification via Redis |
-| 3 | 19 → 21/12 | **PostgreSQL**, **Docker**, docker-compose, Docker Hub | `docker compose up` lance toute l'application |
-| 4 | 22 → 24/12 | **Kubernetes** : manifests, Redis et Postgres dans le cluster, Ingress | Le même scénario via l'Ingress de minikube |
+| 2 ✅ | 14 → 18/12 | **gRPC** (piste A) et **Redis + notification-service** (piste B) | Une commande baisse le stock via gRPC et crée une notification via Redis |
+| 3 ✅ | 19 → 21/12 | **PostgreSQL**, **Docker**, docker-compose, Docker Hub | `docker compose up` lance toute l'application |
+| 4 🔄 | 22 → 24/12 | **Kubernetes** : manifests, Redis et Postgres dans le cluster, Ingress (manifests écrits le 15/12, test sur minikube à faire) | Le même scénario via l'Ingress de minikube |
 | 5 | 25 → 27/12 | **Sécurité** (RBAC, NetworkPolicies, images), README, **rapport et envoi** | Rendu envoyé |
 
 ⚠️ Installez minikube (T4.1) **dès maintenant**, en arrière-plan. Kubernetes arrive tard dans le calendrier : un souci d'installation ne doit pas bloquer le Sprint 4.
