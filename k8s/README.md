@@ -117,6 +117,8 @@ curl http://127.0.0.1/api/orders           # la commande est toujours là
 |---|---|---|
 | `CreateContainerConfigError` | Le Secret `postgres-secret` n'existe pas | Étape 2.b, puis `kubectl rollout restart deployment -n ecommerce` |
 | `ImagePullBackOff` | Pas d'accès à Docker Hub (réseau, antivirus) | `kubectl describe pod <pod> -n ecommerce`. En secours : `minikube image load yahnht/<service>:1.0` après un `docker pull` |
+| `ContainerCreating` pendant plus de 5 min (`kubectl describe pod` : « Pulling image ») | Téléchargement très lent depuis Docker Hub | `docker pull <image>` sur le PC, puis `minikube image load <image>` (ex. `postgres:16-alpine`, `redis:7-alpine`) |
+| Les 3 services en `CrashLoopBackOff` alors que postgres vient de passer `Running` | Ils ont démarré avant la base | `kubectl rollout restart deployment -n ecommerce` |
 | `0/1 Running` pendant plus de 3 min | Spring ne démarre pas, ou n'arrive pas à joindre Postgres/Redis | `kubectl logs deploy/<service> -n ecommerce` |
 | `CrashLoopBackOff` sur postgres | Volume créé avec un autre mot de passe | `kubectl delete -k k8s/`, puis `kubectl delete pvc postgres-data -n ecommerce`, puis on recommence |
 | `curl 127.0.0.1` ne répond pas | `minikube tunnel` n'est pas lancé | Le lancer dans un terminal à part |
