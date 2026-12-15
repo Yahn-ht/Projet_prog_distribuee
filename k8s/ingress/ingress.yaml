@@ -1,0 +1,25 @@
+# Gateway de l'application : un seul point d'entrée HTTP, routé vers les 3 services.
+# Contrôleur : addon ingress de minikube (`minikube addons enable ingress`).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ecommerce
+  labels:
+    app.kubernetes.io/part-of: ecommerce
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api/products
+            pathType: Prefix
+            backend:
+              service: { name: product-service, port: { name: http } }
+          - path: /api/orders
+            pathType: Prefix
+            backend:
+              service: { name: order-service, port: { name: http } }
+          - path: /api/notifications
+            pathType: Prefix
+            backend:
+              service: { name: notification-service, port: { name: http } }

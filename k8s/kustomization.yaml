@@ -1,0 +1,28 @@
+# Point d'entrée : `kubectl apply -k k8s/` applique tout dans le namespace ecommerce.
+# Le Secret postgres-secret n'est PAS ici (il n'est jamais commité) : le créer avant, voir k8s/README.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ecommerce
+
+resources:
+  - namespace.yaml
+
+  # Infrastructure
+  - infra/postgres/configmap-init.yaml
+  - infra/postgres/pvc.yaml
+  - infra/postgres/deployment.yaml
+  - infra/postgres/service.yaml
+  - infra/redis/deployment.yaml
+  - infra/redis/service.yaml
+
+  # Microservices
+  - apps/product-service/deployment.yaml
+  - apps/product-service/service.yaml
+  - apps/order-service/deployment.yaml
+  - apps/order-service/service.yaml
+  - apps/notification-service/deployment.yaml
+  - apps/notification-service/service.yaml
+
+  # Gateway
+  - ingress/ingress.yaml

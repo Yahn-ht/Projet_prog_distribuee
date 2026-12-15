@@ -1,0 +1,12 @@
+# Stockage persistant des données PostgreSQL : survit aux redémarrages du pod.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  labels:
+    app: postgres
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

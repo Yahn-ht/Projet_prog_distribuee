@@ -1,0 +1,13 @@
+# Script exécuté par PostgreSQL au premier démarrage (volume vide) : une base par service.
+# Même contenu que docker/postgres/init.sql (docker-compose).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  labels:
+    app: postgres
+data:
+  init.sql: |
+    CREATE DATABASE productdb;
+    CREATE DATABASE orderdb;
+    CREATE DATABASE notificationdb;
