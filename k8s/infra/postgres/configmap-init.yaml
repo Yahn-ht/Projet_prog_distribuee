@@ -1,5 +1,5 @@
 # Script exécuté par PostgreSQL au premier démarrage (volume vide) : une base par service.
-# Même contenu que docker/postgres/init.sql (docker-compose).
+# Même contenu que la config postgres-init de docker-compose.yml.
 apiVersion: v1
 kind: ConfigMap
 metadata:

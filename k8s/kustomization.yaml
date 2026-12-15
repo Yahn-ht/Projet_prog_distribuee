@@ -1,5 +1,5 @@
 # Point d'entrée : `kubectl apply -k k8s/` applique tout dans le namespace ecommerce.
-# Le Secret postgres-secret n'est PAS ici (il n'est jamais commité) : le créer avant, voir k8s/README.md.
+# Le Secret postgres-secret n'est PAS ici (il n'est jamais commité) : le créer avant, voir README.md (section 5.3).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
