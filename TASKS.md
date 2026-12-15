@@ -7,12 +7,26 @@ Vue d'ensemble et calendrier : [PLAN_SPRINTS.md](PLAN_SPRINTS.md). Conventions G
 
 On travaille sur **deux pistes parallèles** qui ne touchent pas aux mêmes fichiers, donc pas de conflits.
 
-| Piste       | Qui     | Thème                                                                 | Première tâche |
+| Piste       | Qui     | Thème                                                                 | Prochaine tâche |
 | ----------- | ------- | ---------------------------------------------------------------------- | ---------------- |
-| **A** | Yahn    | gRPC entre order-service et product-service, puis Docker et Kubernetes | **T2.1**   |
-| **B** | binôme | Redis, notification-service, PostgreSQL, docker-compose                | **T2.6**   |
+| **A** | Yahn    | gRPC entre order-service et product-service, puis Docker et Kubernetes | **T3.4**   |
+| **B** | binôme | Redis, notification-service, PostgreSQL, docker-compose                | **T3.3**   |
 
-👉 **B : commence par T2.6, puis T2.7.** Ces deux tâches ne dépendent de rien d'autre.
+### 📍 Où en est-on ? (mis à jour le 15/12)
+
+- **Sprints 1 et 2 terminés**, et Sprint 3 bien avancé : T2.1 → T2.8, T3.1 et T3.2 sont sur `main` (PR #1 à #9).
+- Ce qui marche aujourd'hui **en local** : les 3 services, la commande via gRPC qui fait baisser le stock, l'événement `ORDER_CREATED` sur Redis et la notification enregistrée (captures dans `docs/screenshots/`). Redis et PostgreSQL tournent dans `docker-compose.yml`, et les 3 Dockerfiles se construisent depuis la racine.
+- **Pas encore fait** : les 3 services dans docker-compose (T3.3), les images sur Docker Hub (T3.4), tout Kubernetes (Sprint 4), la sécurité et le rendu (Sprint 5).
+
+👉 **B, à faire maintenant, dans cet ordre :**
+
+1. `git checkout main && git pull`, puis `cp .env.example .env` (le `.env` n'est pas sur Git, chacun crée le sien).
+2. **T3.3 – docker-compose complet** : toutes ses dépendances sont faites. Le build se lance depuis la racine, donc pour chaque service :
+   `build: { context: ., dockerfile: product-service/Dockerfile }`, et `depends_on` sur `postgres` avec `condition: service_healthy` (le healthcheck existe déjà). Réutiliser `DB_USER` / `DB_PASSWORD` du `.env`.
+3. **T4.1 – minikube sur ton PC**, à lancer en parallèle car c'est long. ⚠️ Lire d'abord les **Notes de blocage** en bas de page (correctif Calico et Avast).
+4. **T4.3 – Redis et PostgreSQL dans Kubernetes**, dès que T4.1 est fini chez toi (T3.1 est déjà fait).
+
+👉 **A (Yahn), en parallèle :** T3.4 (Docker Hub), puis T4.2 et T4.4.
 
 ## Comment travailler sur une tâche
 
