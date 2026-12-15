@@ -1,4 +1,10 @@
-# Fichiers personnels, non partagés
+# Fichiers personnels, non partagés : organisation du binôme, agent de code, captures du rapport
+CLAUDE.md
+.claude/
+TASKS.md
+PLAN_SPRINTS.md
+CONTRIBUTING.md
+docs/
 Projet 2026.docx
 
 # Build et Gradle
